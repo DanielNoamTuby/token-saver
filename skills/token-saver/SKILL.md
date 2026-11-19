@@ -1,6 +1,6 @@
 ---
 name: token-saver
-description: Cost-and-context discipline for any session — reach the same verified result with fewer input tokens, fewer tool round-trips and fewer messages. Covers where the cost actually goes (input re-sent every turn, not what you write), locating with grep before reading ranges, picking the cheapest surface that answers the question (CLI/API before filesystem before rendered UI), one tool call per message with each call doing more, not re-verifying what a tool already confirmed, never polling a slow job, when delegating to a subagent actually saves versus loses, running subagents one at a time on the cheapest model that can do the job, and where spending freely is correct. Use when the user says "save tokens", "be cost effective", "keep it cheap", "don't burn context", "be efficient", mentions hitting a usage or weekly limit, or starts a long multi-step session where cost compounds — and as a standing default once they have said they care about cost. Pairs with work-report for the output side.
+description: Cost-and-context discipline for any session: reach the same verified result with fewer input tokens, fewer tool round-trips and fewer messages. Use when the user says "save tokens", "be cost effective", "keep it cheap", or starts a long multi-step session where cost compounds.
 ---
 
 # Token saver
@@ -11,7 +11,7 @@ Two goals, in this order:
    verified.**
 2. **Make the output worth reading** — a cheap session that hands back a vague
    summary just moves the cost onto the human, who now has to re-derive what
-   happened. See `work-report`.
+   happened. Keep the final report specific: what changed, what was verified, what is left.
 
 Cheapness is never an excuse to skip verification the task genuinely requires,
 to guess at a file's contents, or to hedge instead of answering. **If cutting
@@ -65,7 +65,7 @@ file only when something *else* may have changed it.
 scheduled wakeup with **one** status check per wake. A 10-minute job checked
 every 30s costs 20 full turns to learn one boolean.
 
-**6. Delegate only when it actually saves.** A subagent is worth it when the
+**6. Delegate only when it actually saves.** A subagent (or any delegated sub-task) is worth it when the
 work would otherwise dump a lot of junk into *your* context and you only need
 the conclusion — broad searches, "which of these 40 files does X", sweeping
 audits. It's a loss for a single known lookup, or when you'd re-read the same
@@ -83,9 +83,9 @@ model below the session's own, and step up only when the task needs it:
 
 | Delegated task | Model |
 | --- | --- |
-| Search, lookup, "which files do X", collecting facts | smallest (Haiku) |
-| Routine, well-specified edits, tests or summaries | mid (Sonnet) |
-| Hard reasoning, design trade-offs, subtle debugging | one tier below the session (Opus under a Fable session) |
+| Search, lookup, "which files do X", collecting facts | smallest / fastest tier |
+| Routine, well-specified edits, tests or summaries | mid tier |
+| Hard reasoning, design trade-offs, subtle debugging | one tier below the session |
 | Judgment that genuinely needs the session's own level | same model, with the reason stated in a clause |
 
 Never pick a model *above* the session's. If a cheaper model returns a wrong
