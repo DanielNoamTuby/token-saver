@@ -1,24 +1,48 @@
 # token-saver
 
-Agent-agnostic cost-and-context discipline: reach the same verified result with fewer input tokens, fewer tool round-trips and fewer messages. It works with any coding agent that reads instruction files.
+[![check](https://github.com/DanielNoamTuby/token-saver/actions/workflows/check.yml/badge.svg)](https://github.com/DanielNoamTuby/token-saver/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-It covers where the cost actually goes (input re-sent every turn), locating with grep before reading ranges, picking the cheapest surface that answers the question, not re-verifying what a tool already confirmed, never polling slow jobs, and when delegating to a subagent saves versus loses.
+**One instruction file that makes any coding agent cheaper to run, without making its work worse.**
 
-## Use it with your agent
+Agents burn most of their budget re-reading context they already have. `token-saver` teaches them to stop: same verified result, fewer input tokens, fewer tool round-trips, fewer messages.
 
-| Agent | How |
+## What it changes
+
+| Without it | With it |
 |---|---|
-| Claude Code | Copy `skills/token-saver/` to `~/.claude/skills/`, or drop `CLAUDE.md` in a project |
-| Codex, Copilot agent, Jules, Aider, Zed, Windsurf, others reading `AGENTS.md` | Copy `AGENTS.md` into your project root |
-| Cursor | Copy `.cursor/rules/token-saver.mdc` into your project |
-| GitHub Copilot | Copy `.github/copilot-instructions.md` |
-| Windsurf | Copy `.windsurf/rules/token-saver.md` |
-| Gemini CLI | Copy `GEMINI.md` |
-| Anything else | Paste `src/token-saver.md` into the agent's system prompt or rules |
+| Reads a 2,000-line file to edit 10 lines | Greps for the symbol, reads only that range |
+| Re-reads a file right after a successful edit | Trusts the edit result |
+| Takes screenshots or dumps the DOM to read text | Uses the CLI or API first, UI last |
+| Polls a slow job every 30 seconds | Waits once, or checks once per wake-up |
+| Spawns subagents for single lookups, in parallel | Delegates only when it saves context, one at a time, on the cheapest capable model |
+| Announces the plan, does it, then repeats it | Does it, then reports the one to three findings that matter |
 
-## Editing
+It is not a "be brief at any cost" prompt. It says where to **spend freely** too: reading code you are about to change, verification the task requires, reading a diff before merging.
 
-`src/token-saver.md` is the single source. After changing it, run `node scripts/build.mjs` to regenerate every agent-specific file.
+## Install
+
+Pick your agent, copy one file.
+
+| Agent | File to copy | Where |
+|---|---|---|
+| Claude Code | `skills/token-saver/` | `~/.claude/skills/` |
+| Codex, Copilot agent, Jules, Aider, Zed, others reading `AGENTS.md` | `AGENTS.md` | project root |
+| Cursor | `.cursor/rules/token-saver.mdc` | `.cursor/rules/` |
+| GitHub Copilot | `.github/copilot-instructions.md` | `.github/` |
+| Windsurf | `.windsurf/rules/token-saver.md` | `.windsurf/rules/` |
+| Gemini CLI | `GEMINI.md` | project root |
+| Anything else | `src/token-saver.md` | paste into the system prompt or rules |
+
+Claude Code one-liner:
+
+```bash
+git clone https://github.com/DanielNoamTuby/token-saver && cp -r token-saver/skills/token-saver ~/.claude/skills/
+```
+
+## How it is built
+
+`src/token-saver.md` is the only file to edit. `npm run build` regenerates every agent-specific file from it, and CI fails if they drift. See [CONTRIBUTING](CONTRIBUTING.md).
 
 ## License
 
