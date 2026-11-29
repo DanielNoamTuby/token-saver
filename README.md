@@ -3,7 +3,7 @@
 [![check](https://github.com/DanielNoamTuby/token-saver/actions/workflows/check.yml/badge.svg)](https://github.com/DanielNoamTuby/token-saver/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**One instruction file that makes any coding agent cheaper to run, without making its work worse.**
+**Instruction files that make any coding agent cheaper to run, without making its work worse.**
 
 Agents burn most of their budget re-reading context they already have. `token-saver` teaches them to stop: same verified result, fewer input tokens, fewer tool round-trips, fewer messages.
 

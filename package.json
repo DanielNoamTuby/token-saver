@@ -1,7 +1,7 @@
 {
   "name": "token-saver",
-  "version": "1.0.0",
-  "description": "Agent-agnostic cost-and-context discipline for coding agents: same verified result, fewer tokens.",
+  "version": "1.1.0",
+  "description": "Agent-agnostic rules for coding agents: token-saver (same verified result, fewer tokens) and work-manager (run big jobs through checked sub-agents).",
   "type": "module",
   "license": "MIT",
   "private": true,
