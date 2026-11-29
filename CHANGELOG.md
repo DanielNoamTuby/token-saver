@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Add `work-manager`: an agent-neutral rule set for running a big job as a manager of sub-agents, built for every supported agent (on demand in Cursor and Windsurf, appended to the single-file formats).
 
 ## [1.0.0] - 2026-11-19
 - First public release.
